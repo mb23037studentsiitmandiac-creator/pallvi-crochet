@@ -16,14 +16,14 @@ app.use(express.json());
 // Serve uploaded product images
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Serve frontend static files (optional — helps if you ever serve frontend from backend)
+// Serve frontend static files (optional — if you serve frontend from backend)
 const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
 app.use(express.static(FRONTEND_DIR));
 
 // ---------- START SERVER ----------
 (async () => {
   try {
-    // 1. Initialize SQLite DB + run migrations
+    // 1. Initialize SQLite DB + migrations
     await initDB();
 
     // 2. Auto-seed on Render Free tier (empty DB → insert admin + products)
