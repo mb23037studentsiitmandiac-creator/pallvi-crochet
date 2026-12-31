@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart · Pallvi's Crochet</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-left"><a href="index.html" class="logo"><i class="fas fa-yarn"></i> Pallvi's Crochet</a></div>
+    <div class="nav-right">
+      <a href="login.html" id="navLogin" class="nav-link">Login</a>
+      <a href="signup.html" id="navSignup" class="nav-link">Signup</a>
+      <a href="wishlist.html" class="nav-link"><i class="fas fa-heart"></i> <span id="navWishCount" class="cart-count">0</span></a>
+      <a href="shop.html" class="nav-link"><i class="fas fa-store"></i> Shop</a>
+      <a href="orders.html" class="nav-link"><i class="fas fa-box"></i> Orders</a>
+      <a href="cart.html" class="nav-link cart-link active">
+        <i class="fas fa-shopping-cart"></i> Cart <span id="navCartCount" class="cart-count">0</span>
+      </a>
+    </div>
+  </nav>
+
+  <main class="cart-main">
+    <section class="cart-left">
+      <h2><i class="fas fa-shopping-basket"></i> Your Cart</h2>
+      <div id="cartItemsContainer" class="cart-items"></div>
+
+      <div class="delivery-form-card">
+        <h3><i class="fas fa-truck"></i> Delivery Details</h3>
+        <form id="checkoutForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label><i class="fas fa-user"></i> Full Name</label>
+              <input type="text" id="delName" placeholder="Your name" required>
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-phone"></i> Phone</label>
+              <input type="tel" id="delPhone" placeholder="10-digit number" required pattern="[0-9]{10}">
+            </div>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-map-pin"></i> Address</label>
+            <input type="text" id="delAddress" placeholder="House no, street, city" required>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-map"></i> Pick location on map</label>
+            <div id="map" style="height:280px;border-radius:1rem;overflow:hidden;border:1px solid #dfcab8;"></div>
+            <small id="mapCoords" style="color:#8b5a2b;margin-top:0.4rem;display:block;"></small>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label><i class="fas fa-clock"></i> Delivery Time</label>
+              <select id="delTime">
+                <option value="Morning (9am–12pm)">Morning (9am–12pm)</option>
+                <option value="Afternoon (12pm–4pm)" selected>Afternoon (12pm–4pm)</option>
+                <option value="Evening (4pm–8pm)">Evening (4pm–8pm)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-credit-card"></i> Payment Method</label>
+              <select id="payMethod">
+                <option value="COD">Cash on Delivery</option>
+                <option value="UPI">UPI (Razorpay)</option>
+                <option value="Card">Card (Razorpay)</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary full" id="placeOrderBtn">
+            <i class="fas fa-check-circle"></i> Place Order
+          </button>
+          <button type="button" class="btn-whatsapp full" id="whatsappOrderBtn">
+            <i class="fab fa-whatsapp"></i> Order via WhatsApp
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <aside class="cart-right">
+      <div class="summary-card">
+        <h3><i class="fas fa-receipt"></i> Order Summary</h3>
+        <div class="summary-row"><span>Subtotal</span><span id="summarySubtotal">₹0</span></div>
+        <div class="summary-row"><span>Delivery</span><span>₹40</span></div>
+        <div class="summary-row total"><span>Total</span><span id="summaryTotal">₹0</span></div>
+        <div id="summaryNote" class="summary-note"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="orderSuccessModal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <i class="fas fa-check-circle" style="font-size:3rem;color:#4caf50;"></i>
+      <h2>Order Placed!</h2>
+      <p id="orderSuccessMsg"></p>
+      <div style="display:flex;gap:0.8rem;flex-wrap:wrap;justify-content:center;">
+        <a href="orders.html" class="btn-primary"><i class="fas fa-box"></i> View Orders</a>
+        <a href="shop.html" class="btn-secondary"><i class="fas fa-store"></i> Keep Shopping</a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer"><p>© 2025 Pallvi's Crochet · Handmade with ❤️</p></footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="js/auth.js"></script>
+  <script>enforceRolePage();</script>
+  <script src="js/api.js"></script>
+  <script src="js/cart.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      updateNavAuth();
+      refreshCartCount();
+      refreshWishCount();
+      renderCartPage();
+      initMap();
+    });
+  </script>
+</body>
+</html>

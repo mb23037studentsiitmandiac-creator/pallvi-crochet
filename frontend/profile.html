@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile · Pallvi's Crochet</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="logo"><i class="fas fa-yarn"></i> Pallvi's Crochet</a>
+    </div>
+    <div class="nav-right">
+      <a href="login.html" id="navLogin" class="nav-link">Login</a>
+      <a href="signup.html" id="navSignup" class="nav-link">Signup</a>
+      <a href="wishlist.html" class="nav-link"><i class="fas fa-heart"></i> <span id="navWishCount" class="cart-count">0</span></a>
+      <a href="shop.html" class="nav-link"><i class="fas fa-store"></i> Shop</a>
+      <a href="orders.html" class="nav-link"><i class="fas fa-box"></i> Orders</a>
+      <a href="cart.html" class="nav-link cart-link">
+        <i class="fas fa-shopping-cart"></i> Cart <span id="navCartCount" class="cart-count">0</span>
+      </a>
+    </div>
+  </nav>
+
+  <main class="profile-main">
+    <h2><i class="fas fa-user-circle"></i> My Profile</h2>
+
+    <div class="profile-stats" id="profileStats">
+      <div class="stat-box"><i class="fas fa-box"></i><div><small>Total Orders</small><strong id="pStatOrders">-</strong></div></div>
+      <div class="stat-box"><i class="fas fa-rupee-sign"></i><div><small>Total Spent</small><strong id="pStatSpent">-</strong></div></div>
+      <div class="stat-box"><i class="fas fa-truck"></i><div><small>Delivered</small><strong id="pStatDelivered">-</strong></div></div>
+    </div>
+
+    <div class="profile-grid">
+      <section class="profile-card">
+        <h3><i class="fas fa-user-edit"></i> Edit Profile</h3>
+        <form id="profileForm">
+          <div class="form-group">
+            <label><i class="fas fa-user"></i> Full Name</label>
+            <input type="text" id="profName" required>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-envelope"></i> Email (can't change)</label>
+            <input type="email" id="profEmail" disabled>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-phone"></i> Phone (10 digits)</label>
+            <input type="tel" id="profPhone" required pattern="[0-9]{10}">
+          </div>
+          <button type="submit" class="btn-primary full" id="saveProfileBtn">
+            <i class="fas fa-save"></i> Save Changes
+          </button>
+          <div id="profileMsg" class="error-msg" style="color:#2d4b1e;"></div>
+        </form>
+      </section>
+
+      <section class="profile-card">
+        <h3><i class="fas fa-key"></i> Change Password</h3>
+        <form id="passwordForm">
+          <div class="form-group">
+            <label><i class="fas fa-lock"></i> Current Password</label>
+            <input type="password" id="currentPwd" required>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-lock"></i> New Password (min 6)</label>
+            <input type="password" id="newPwd" required minlength="6">
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-lock"></i> Confirm New Password</label>
+            <input type="password" id="confirmPwd" required minlength="6">
+          </div>
+          <button type="submit" class="btn-primary full" id="savePwdBtn">
+            <i class="fas fa-shield-alt"></i> Update Password
+          </button>
+          <div id="pwdMsg" class="error-msg" style="color:#2d4b1e;"></div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer"><p>© 2025 Pallvi's Crochet · Handmade with ❤️</p></footer>
+
+  <script src="js/auth.js"></script>
+  <script>enforceRolePage();</script>
+  <script src="js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      updateNavAuth();
+      refreshCartCount();
+      refreshWishCount();
+      initProfilePage();
+    });
+
+    async function initProfilePage() {
+      const user = getCurrentUser();
+      if (!user) {
+        location.href = 'login.html';
+        return;
+      }
+
+      document.getElementById('profName').value = user.name || '';
+      document.getElementById('profEmail').value = user.email || '';
+      document.getElementById('profPhone').value = user.phone || '';
+
+      try {
+        const orders = await api('/orders');
+        if (Array.isArray(orders)) {
+          document.getElementById('pStatOrders').textContent = orders.length;
+          const spent = orders
+            .filter(o => (o.orderStatus || o.order_status) !== 'Cancelled')
+            .reduce((s, o) => s + (o.total || 0), 0);
+          document.getElementById('pStatSpent').textContent = '₹' + spent;
+          const delivered = orders.filter(o => (o.orderStatus || o.order_status) === 'Delivered').length;
+          document.getElementById('pStatDelivered').textContent = delivered;
+        }
+      } catch (_) {}
+
+      document.getElementById('profileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('profName').value.trim();
+        const phone = document.getElementById('profPhone').value.trim();
+        const msg = document.getElementById('profileMsg');
+        const btn = document.getElementById('saveProfileBtn');
+        msg.textContent = '';
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+        try {
+          const data = await api('/auth/me', {
+            method: 'PUT',
+            body: JSON.stringify({ name, phone }),
+          });
+          const current = getCurrentUser() || {};
+          const updated = { ...current, name: data.user.name, phone: data.user.phone };
+          // save updated user in role-scoped key
+          if (typeof saveSession === 'function') {
+            saveSession(localStorage.getItem('customer_token') || localStorage.getItem('token'), updated);
+          }
+          msg.style.color = '#2d4b1e';
+          msg.textContent = '✅ Profile updated successfully!';
+          updateNavAuth();
+        } catch (err) {
+          msg.style.color = '#c0392b';
+          msg.textContent = err.message || 'Update failed';
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+        }
+      });
+
+      document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const currentPassword = document.getElementById('currentPwd').value;
+        const newPassword = document.getElementById('newPwd').value;
+        const confirm = document.getElementById('confirmPwd').value;
+        const msg = document.getElementById('pwdMsg');
+        const btn = document.getElementById('savePwdBtn');
+        msg.textContent = '';
+
+        if (newPassword !== confirm) {
+          msg.style.color = '#c0392b';
+          msg.textContent = 'New passwords do not match';
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+
+        try {
+          await api('/auth/password', {
+            method: 'PUT',
+            body: JSON.stringify({ currentPassword, newPassword }),
+          });
+          msg.style.color = '#2d4b1e';
+          msg.textContent = '✅ Password updated!';
+          document.getElementById('passwordForm').reset();
+        } catch (err) {
+          msg.style.color = '#c0392b';
+          msg.textContent = err.message || 'Password change failed';
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-shield-alt"></i> Update Password';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

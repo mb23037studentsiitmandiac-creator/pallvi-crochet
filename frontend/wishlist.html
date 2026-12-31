@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wishlist · Pallvi's Crochet</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-left"><a href="index.html" class="logo"><i class="fas fa-yarn"></i> Pallvi's Crochet</a></div>
+    <div class="nav-right">
+      <a href="login.html" id="navLogin" class="nav-link">Login</a>
+      <a href="signup.html" id="navSignup" class="nav-link">Signup</a>
+      <a href="wishlist.html" class="nav-link active"><i class="fas fa-heart"></i> <span id="navWishCount" class="cart-count">0</span></a>
+      <a href="shop.html" class="nav-link"><i class="fas fa-store"></i> Shop</a>
+      <a href="orders.html" class="nav-link"><i class="fas fa-box"></i> Orders</a>
+      <a href="cart.html" class="nav-link cart-link">
+        <i class="fas fa-shopping-cart"></i> Cart <span id="navCartCount" class="cart-count">0</span>
+      </a>
+    </div>
+  </nav>
+
+  <main class="wishlist-main">
+    <h2><i class="fas fa-heart"></i> My Wishlist</h2>
+    <div class="product-grid" id="wishlistGrid"></div>
+  </main>
+
+  <footer class="footer"><p>© 2025 Pallvi's Crochet · Handmade with ❤️</p></footer>
+
+  <script src="js/auth.js"></script>
+  <script>enforceRolePage();</script>
+  <script src="js/api.js"></script>
+  <script src="js/wishlist.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      updateNavAuth();
+      refreshCartCount();
+      refreshWishCount();
+      renderWishlist();
+    });
+  </script>
+</body>
+</html>

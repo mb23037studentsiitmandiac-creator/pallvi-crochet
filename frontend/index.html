@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pallvi's Crochet · Handmade Marketplace</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ⭐ FLOATING PETALS BACKGROUND -->
+  <div class="floating-petals" aria-hidden="true">
+    <span>🌸</span>
+    <span>🧶</span>
+    <span>🌿</span>
+    <span>🌼</span>
+    <span>🧵</span>
+    <span>🌺</span>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="logo"><i class="fas fa-yarn"></i> <span class="logo-text">Pallvi's Crochet</span></a>
+    </div>
+    <div class="nav-search">
+      <input type="text" placeholder="Search handmade crochet..." id="navSearch">
+      <button id="navSearchBtn"><i class="fas fa-search"></i></button>
+    </div>
+    <div class="nav-right">
+      <a href="login.html" id="navLogin" class="nav-link">Login</a>
+      <a href="signup.html" id="navSignup" class="nav-link">Signup</a>
+      <a href="wishlist.html" class="nav-link">
+        <i class="fas fa-heart"></i> <span id="navWishCount" class="cart-count">0</span>
+      </a>
+      <a href="shop.html" class="nav-link"><i class="fas fa-store"></i> Shop</a>
+      <a href="orders.html" class="nav-link"><i class="fas fa-box"></i> Orders</a>
+      <a href="cart.html" class="nav-link cart-link">
+        <i class="fas fa-shopping-cart"></i> Cart <span id="navCartCount" class="cart-count">0</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- ⭐ CINEMATIC HERO WITH PARALLAX -->
+  <section class="hero hero-himalaya">
+    <div class="hero-bg" id="heroBg" style="background-image: url('images/istockphoto-968630976-612x612.jpg');"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <span class="hero-kicker">Handmade in the Himalayas</span>
+      <h1>Pallvi's Crochet</h1>
+      <p>Every piece is crocheted by hand — no machines, no shortcuts.</p>
+      <div class="hero-btns">
+        <a href="shop.html" class="btn-primary">
+          Shop Now <i class="fas fa-arrow-right"></i>
+        </a>
+        <a href="signup.html" class="btn-secondary">
+          <i class="fas fa-user-plus"></i> Create Account
+        </a>
+      </div>
+      <div class="hero-trust">
+        <span><i class="fas fa-shipping-fast"></i> 3–5 day delivery</span>
+        <span><i class="fas fa-lock"></i> Secure payments</span>
+        <span><i class="fas fa-undo"></i> Easy cancellations</span>
+      </div>
+    </div>
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <i class="fas fa-chevron-down"></i>
+    </div>
+  </section>
+
+  <!-- ⭐ WAVE DIVIDER -->
+  <div class="wave-divider"></div>
+
+  <!-- ⭐ HIMALAYAN STORY -->
+  <section class="himalaya-story">
+    <div class="himalaya-story-content">
+      <h2>Inspired by the Himalayas 🏔️</h2>
+      <p>Every stitch carries the calm of the mountains, the warmth of the valleys, and the love of handmade traditions.</p>
+    </div>
+  </section>
+
+  <!-- ⭐ RECENT CREATIONS MARQUEE -->
+  <section class="showcase-strip">
+    <h2>Recent Creations</h2>
+    <div class="marquee">
+      <div class="marquee-track">
+        <img src="images/marquee-1.jpg" alt="Crochet work 1" onerror="this.style.display='none'">
+        <img src="images/marquee-2.jpg" alt="Crochet work 2" onerror="this.style.display='none'">
+        <img src="images/marquee-3.jpg" alt="Crochet work 3" onerror="this.style.display='none'">
+        <img src="images/marquee-4.jpg" alt="Crochet work 4" onerror="this.style.display='none'">
+        <img src="images/marquee-1.jpg" alt="Crochet work 1" onerror="this.style.display='none'">
+        <img src="images/marquee-2.jpg" alt="Crochet work 2" onerror="this.style.display='none'">
+        <img src="images/marquee-3.jpg" alt="Crochet work 3" onerror="this.style.display='none'">
+        <img src="images/marquee-4.jpg" alt="Crochet work 4" onerror="this.style.display='none'">
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features">
+    <div class="feature-card">
+      <i class="fas fa-truck"></i>
+      <h3>Fast Delivery</h3>
+      <p>Home delivery within 3–5 days</p>
+    </div>
+    <div class="feature-card">
+      <i class="fas fa-hand-holding-heart"></i>
+      <h3>Handmade</h3>
+      <p>Every item crafted by Pallvi</p>
+    </div>
+    <div class="feature-card">
+      <i class="fas fa-map-marked-alt"></i>
+      <h3>Live Map</h3>
+      <p>Pick your delivery location on map</p>
+    </div>
+    <div class="feature-card">
+      <i class="fas fa-shield-alt"></i>
+      <h3>Secure Payment</h3>
+      <p>COD, UPI, Card — your choice</p>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="category-strip">
+    <h2>Shop by Category</h2>
+    <div class="category-grid">
+      <a href="shop.html?cat=Toys" class="cat-card">
+        <img src="images/cat-toys.jpg" alt="Toys" onerror="this.style.display='none'">
+        <i class="fas fa-paw"></i>
+        <span>Toys</span>
+      </a>
+      <a href="shop.html?cat=Bags" class="cat-card">
+        <img src="images/cat-bags.jpg" alt="Bags" onerror="this.style.display='none'">
+        <i class="fas fa-shopping-bag"></i>
+        <span>Bags</span>
+      </a>
+      <a href="shop.html?cat=Home" class="cat-card">
+        <img src="images/cat-home.jpg" alt="Home" onerror="this.style.display='none'">
+        <i class="fas fa-home"></i>
+        <span>Home</span>
+      </a>
+      <a href="shop.html?cat=Accessories" class="cat-card">
+        <img src="images/cat-accessories.jpg" alt="Accessories" onerror="this.style.display='none'">
+        <i class="fas fa-ribbon"></i>
+        <span>Accessories</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ⭐ STRUCTURED FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <h4>Pallvi's Crochet</h4>
+        <p>Handmade with love from the Himalayas. Every piece is a story.</p>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <a href="shop.html">All Products</a>
+        <a href="shop.html?cat=Toys">Toys</a>
+        <a href="shop.html?cat=Bags">Bags</a>
+        <a href="shop.html?cat=Home">Home Decor</a>
+        <a href="shop.html?cat=Accessories">Accessories</a>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <a href="orders.html">Track Order</a>
+        <a href="profile.html">My Account</a>
+        <a href="wishlist.html">Wishlist</a>
+        <a href="cart.html">Cart</a>
+      </div>
+      <div>
+        <h4>Connect</h4>
+        <a href="#"><i class="fab fa-instagram"></i> Instagram</a>
+        <a href="#"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+        <a href="mailto:admin@pallvi.com"><i class="fas fa-envelope"></i> Email</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2025 Pallvi's Crochet · Made with ❤️ in the Himalayas
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/auth.js"></script>
+  <script>enforceRolePage();</script>
+  <script src="js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      updateNavAuth();
+      refreshCartCount();
+      refreshWishCount();
+
+      const q = document.getElementById('navSearch');
+      const btn = document.getElementById('navSearchBtn');
+      const go = () => {
+        if (q.value.trim()) location.href = 'shop.html?q=' + encodeURIComponent(q.value.trim());
+      };
+      btn.addEventListener('click', go);
+      q.addEventListener('keypress', e => { if (e.key === 'Enter') go(); });
+    });
+
+    // ⭐ Hero parallax
+    window.addEventListener('scroll', () => {
+      const bg = document.getElementById('heroBg');
+      if (!bg) return;
+      const y = window.scrollY * 0.3;
+      bg.style.transform = `translateY(${y}px) scale(1.05)`;
+    });
+  </script>
+</body>
+</html>
