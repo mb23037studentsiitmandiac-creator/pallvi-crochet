@@ -1,10 +1,9 @@
 // ============================================
-// Pallvi's Crochet — Auth Logic (v13 — Strict)
-// Admin stays on admin pages ONLY
-// Customer stays on customer pages ONLY
+// Pallvi's Crochet — Auth (v14 — Per-tab sessions)
+// Admin: localStorage (shared)
+// Customer: sessionStorage (per tab)
 // ============================================
 
-// ---------- PAGE CONTEXT ----------
 function isAdminContext() {
   const path = (location.pathname || '').toLowerCase();
   return path.includes('admin');
@@ -15,68 +14,67 @@ function isAuthContext() {
   return path.includes('login') || path.includes('signup');
 }
 
-// ---------- KEY PREFIX ----------
-function sessionPrefix() {
-  return isAdminContext() ? 'admin_' : 'customer_';
+// ---------- STORAGE HELPERS ----------
+function getCustomerToken() { return sessionStorage.getItem('customer_token'); }
+function getCustomerUser() {
+  try {
+    const raw = sessionStorage.getItem('customer_user');
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+function setCustomerSession(token, user) {
+  sessionStorage.setItem('customer_token', token);
+  sessionStorage.setItem('customer_user', JSON.stringify(user));
+}
+function clearCustomerSession() {
+  sessionStorage.removeItem('customer_token');
+  sessionStorage.removeItem('customer_user');
+}
+
+function getAdminToken() { return localStorage.getItem('admin_token'); }
+function getAdminUser() {
+  try {
+    const raw = localStorage.getItem('admin_user');
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+function setAdminSession(token, user) {
+  localStorage.setItem('admin_token', token);
+  localStorage.setItem('admin_user', JSON.stringify(user));
+}
+function clearAdminSession() {
+  localStorage.removeItem('admin_token');
+  localStorage.removeItem('admin_user');
 }
 
 // ---------- GET TOKEN ----------
 function getToken() {
-  if (isAdminContext()) {
-    return localStorage.getItem('admin_token') || localStorage.getItem('customer_token');
-  }
-  return localStorage.getItem('customer_token');
+  if (isAdminContext()) return getAdminToken();
+  return getCustomerToken();
 }
 
 // ---------- CURRENT USER ----------
 function getCurrentUser() {
-  try {
-    const prefix = sessionPrefix();
-    let raw = localStorage.getItem(prefix + 'user');
-
-    if (!raw && isAdminContext()) raw = localStorage.getItem('admin_user');
-    if (!raw && !isAdminContext()) raw = localStorage.getItem('user');
-
-    if (!raw) return null;
-    const user = JSON.parse(raw);
-
-    // Admin pages: only accept an admin user
-    if (isAdminContext() && user.role !== 'admin') {
-      const adminRaw = localStorage.getItem('admin_user');
-      if (adminRaw) {
-        const adminUser = JSON.parse(adminRaw);
-        if (adminUser.role === 'admin') return adminUser;
-      }
-      return null;
-    }
-
-    return user;
-  } catch {
-    return null;
-  }
+  if (isAdminContext()) return getAdminUser();
+  return getCustomerUser();
 }
 
 // ---------- SAVE SESSION ----------
 function saveSession(token, user) {
   if (!token || !user) return;
-  const prefix = user.role === 'admin' ? 'admin_' : 'customer_';
-  localStorage.setItem(prefix + 'token', token);
-  localStorage.setItem(prefix + 'user', JSON.stringify(user));
-  localStorage.setItem('token', token);
-  localStorage.setItem('user', JSON.stringify(user));
+  if (user.role === 'admin') setAdminSession(token, user);
+  else setCustomerSession(token, user);
 }
 
 // ---------- LOGOUT ----------
 function logout() {
-  if (isAdminContext()) {
-    localStorage.removeItem('admin_token');
-    localStorage.removeItem('admin_user');
-  } else {
-    localStorage.removeItem('customer_token');
-    localStorage.removeItem('customer_user');
-  }
+  if (isAdminContext()) clearAdminSession();
+  else clearCustomerSession();
+  // Also clear legacy keys from earlier versions
   localStorage.removeItem('token');
   localStorage.removeItem('user');
+  localStorage.removeItem('customer_token');
+  localStorage.removeItem('customer_user');
 }
 
 // ---------- LOGIN ----------
@@ -143,52 +141,36 @@ async function handleSignup(e) {
 
 // ---------- GUARDS ----------
 function requireLogin() {
-  if (!getCurrentUser()) {
-    location.href = 'login.html';
-    return false;
-  }
+  if (!getCurrentUser()) { location.href = 'login.html'; return false; }
   return true;
 }
-
 function requireAdmin() {
   const user = getCurrentUser();
-  if (!user || user.role !== 'admin') {
-    location.href = 'admin-login.html';
-    return false;
-  }
+  if (!user || user.role !== 'admin') { location.href = 'admin-login.html'; return false; }
   return true;
 }
 
-// ⭐ Strict role guard:
-//   - Admin pages → only admin allowed
-//   - Customer pages → admin gets sent back to admin.html
+// ⭐ Enforce role per page:
+//   - Admin pages → admin must be logged in (localStorage)
+//   - Customer pages → customer must be logged in (sessionStorage)
+//   - No cross-tab redirects!
 function enforceRolePage() {
   if (isAuthContext()) return;
 
-  const adminRaw = localStorage.getItem('admin_user');
-  const adminUser = adminRaw ? JSON.parse(adminRaw) : null;
-
-  // ADMIN PAGES
   if (isAdminContext()) {
-    if (!adminUser || adminUser.role !== 'admin') {
+    // Admin page → admin session required
+    if (!getAdminUser() || getAdminUser().role !== 'admin') {
       location.href = 'admin-login.html';
     }
     return;
   }
-
-  // CUSTOMER PAGES
-  // If an admin is logged in and tries a customer page → send to admin panel
-  if (adminUser && adminUser.role === 'admin') {
-    location.href = 'admin.html';
-    return;
-  }
-  // Otherwise customers (or guests) are fine
+  // Customer page → do NOT redirect based on admin session in another tab
+  // Customers stay where they are; guests can browse (login required only for cart etc.)
 }
 
-// ---------- NAVBAR AUTH STATE ----------
+// ---------- NAVBAR ----------
 function updateNavAuth() {
   const user = getCurrentUser();
-
   const loginLink  = document.getElementById('navLogin');
   const signupLink = document.getElementById('navSignup');
   if (!loginLink || !signupLink) return;
@@ -201,7 +183,6 @@ function updateNavAuth() {
 
   loginLink.style.display = 'none';
   signupLink.style.display = 'none';
-
   if (document.getElementById('profileWrapper')) return;
 
   const navRight = loginLink.parentElement;
@@ -269,7 +250,6 @@ function updateNavAuth() {
   });
 }
 
-// ---------- ESCAPE ----------
 function escapeHtmlAuth(text) {
   if (text === null || text === undefined) return '';
   const div = document.createElement('div');
