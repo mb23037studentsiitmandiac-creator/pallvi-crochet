@@ -1,6 +1,8 @@
 // ============================================
-// Pallvi's Crochet — Auth Logic (v11 — Strict Separation)
-// Admin ↔ Customer never cross pages
+// Pallvi's Crochet — Auth Logic (v12 — Final)
+// Admin can browse customer pages
+// Customer cannot access admin pages
+// Sessions are role-scoped and independent
 // ============================================
 
 // ---------- PAGE CONTEXT ----------
@@ -33,12 +35,27 @@ function getCurrentUser() {
     const prefix = sessionPrefix();
     let raw = localStorage.getItem(prefix + 'user');
 
-    if (!raw && isAdminContext()) raw = localStorage.getItem('admin_user');
-    if (!raw && !isAdminContext()) raw = localStorage.getItem('user');
+    // Admin pages can still read the admin user directly
+    if (!raw && isAdminContext()) {
+      raw = localStorage.getItem('admin_user');
+    }
+
+    // Non-admin pages: if no customer session but admin is logged in,
+    // return the admin user so admin can browse the shop
+    if (!raw && !isAdminContext()) {
+      const adminRaw = localStorage.getItem('admin_user');
+      if (adminRaw) {
+        const adminUser = JSON.parse(adminRaw);
+        if (adminUser.role === 'admin') return adminUser;
+      }
+      raw = localStorage.getItem('user');
+    }
 
     if (!raw) return null;
+
     const user = JSON.parse(raw);
 
+    // Admin pages: only accept an admin user
     if (isAdminContext() && user.role !== 'admin') {
       const adminRaw = localStorage.getItem('admin_user');
       if (adminRaw) {
@@ -157,39 +174,29 @@ function requireAdmin() {
   return true;
 }
 
-// ⭐ Strict guard: admin → admin page, customer → shop
+// ⭐ Strict guard:
+//   - Admin pages require admin session → else redirect to admin-login
+//   - Customer pages are open to admin too (no forced redirect)
 function enforceRolePage() {
-  const path = (location.pathname || '').toLowerCase();
-
-  // skip auth pages
-  if (isAuthContext()) return;
-
-  const adminUser = localStorage.getItem('admin_user')
-    ? JSON.parse(localStorage.getItem('admin_user'))
-    : null;
-  const customerUser = localStorage.getItem('customer_user')
-    ? JSON.parse(localStorage.getItem('customer_user'))
-    : null;
+  if (isAuthContext()) return; // skip login/signup pages
 
   if (isAdminContext()) {
-    // Admin page → require admin session
+    const adminRaw = localStorage.getItem('admin_user');
+    const adminUser = adminRaw ? JSON.parse(adminRaw) : null;
     if (!adminUser || adminUser.role !== 'admin') {
       location.href = 'admin-login.html';
-      return;
     }
     return;
   }
 
-  // Customer page → if only admin session exists (no customer session), send to admin
-  if (adminUser && adminUser.role === 'admin' && !customerUser) {
-    location.href = 'admin.html';
-    return;
-  }
+  // Customer pages: everyone can browse (admin or customer)
+  // No forced redirect here
 }
 
 // ---------- NAVBAR AUTH STATE ----------
 function updateNavAuth() {
   const user = getCurrentUser();
+
   const loginLink  = document.getElementById('navLogin');
   const signupLink = document.getElementById('navSignup');
   if (!loginLink || !signupLink) return;
@@ -210,6 +217,7 @@ function updateNavAuth() {
   wrapper.id = 'profileWrapper';
   wrapper.className = 'profile-wrapper';
 
+  // Admin Panel link: only on admin pages
   const adminLinkHtml =
     user.role === 'admin' && isAdminContext()
       ? `<a href="admin.html"><i class="fas fa-cog"></i> Admin Panel</a>`
