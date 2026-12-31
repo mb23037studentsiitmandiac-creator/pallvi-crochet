@@ -90,7 +90,7 @@ async function renderOrders() {
               <div class="order-item">
                 <span>
                   ${i.image_url
-                    ? `<img src="http://localhost:5000${i.image_url}" alt="">`
+                    ? `<img src="${i.image_url}" alt="">`
                     : `<i class="fas ${i.icon || 'fa-crochet'}"></i>`}
                   ${escapeHtmlOrder(i.name)} × ${i.quantity}
                 </span>

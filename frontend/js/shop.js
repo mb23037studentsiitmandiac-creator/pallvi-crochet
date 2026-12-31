@@ -66,7 +66,7 @@ async function renderShop() {
       const outOfStock = (p.stock ?? 1) <= 0;
 
       const imgHtml = p.image_url
-        ? `<img src="http://localhost:5000${p.image_url}" alt="${escapeHtmlShop(p.name)}">`
+        ? `<img src="${p.image_url}" alt="${escapeHtmlShop(p.name)}">`
         : `<i class="fas ${p.icon || 'fa-crochet'}"></i>`;
 
       return `

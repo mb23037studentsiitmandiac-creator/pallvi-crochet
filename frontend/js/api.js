@@ -3,7 +3,7 @@
 // Uses getToken() from auth.js for correct session
 // ============================================
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = '/api';
 
 // ---------- TOKEN RESOLVER ----------
 function resolveToken() {

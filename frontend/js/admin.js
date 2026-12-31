@@ -297,7 +297,7 @@ async function loadProducts() {
             <div class="admin-product-card">
               <div class="admin-product-img">
                 ${imgUrl
-                  ? `<img src="http://localhost:5000${imgUrl}" alt="${escapeHtmlAdmin(p.name)}">`
+                  ? `<img src="${imgUrl}" alt="${escapeHtmlAdmin(p.name)}">`
                   : `<i class="fas ${p.icon || 'fa-crochet'}"></i>`}
               </div>
               <div class="admin-product-body">
@@ -391,7 +391,7 @@ function openProductModal(product) {
   if (images.length > 0) {
     preview.innerHTML = images.map(url => `
       <div class="img-item">
-        <img src="http://localhost:5000${url}" alt="">
+        <img src="${url}" alt="">
         <button type="button" class="img-remove" data-url="${url}" title="Remove image">
           <i class="fas fa-times"></i>
         </button>

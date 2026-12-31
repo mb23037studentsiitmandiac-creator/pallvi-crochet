@@ -55,7 +55,7 @@ async function renderProductDetail() {
 
     let mainImgHtml;
     if (images.length > 0) {
-      mainImgHtml = `<img src="http://localhost:5000${images[0]}" alt="${escapeHtmlProduct(product.name)}">`;
+      mainImgHtml = `<img src="${images[0]}" alt="${escapeHtmlProduct(product.name)}">`;
     } else {
       mainImgHtml = `<i class="fas ${product.icon || 'fa-crochet'}"></i>`;
     }
@@ -63,7 +63,7 @@ async function renderProductDetail() {
     const thumbsHtml = images.length > 1
       ? `<div class="thumb-strip">
            ${images.map((url, i) => `
-             <img src="http://localhost:5000${url}"
+             <img src="${url}"
                   class="thumb ${i === 0 ? 'active' : ''}"
                   data-url="${url}"
                   alt="Product image ${i + 1}">
@@ -122,7 +122,7 @@ async function renderProductDetail() {
         main.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
         thumb.classList.add('active');
         document.getElementById('mainImage').innerHTML =
-          `<img src="http://localhost:5000${thumb.dataset.url}" alt="${escapeHtmlProduct(product.name)}">`;
+          `<img src="${thumb.dataset.url}" alt="${escapeHtmlProduct(product.name)}">`;
       });
     });
 

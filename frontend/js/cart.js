@@ -76,7 +76,7 @@ async function renderCartPage() {
 
     container.innerHTML = cart.map(item => {
       const imgHtml = item.image_url
-        ? `<img src="http://localhost:5000${item.image_url}" alt="">`
+        ? `<img src="${item.image_url}" alt="">`
         : `<i class="fas ${item.icon || 'fa-crochet'}"></i>`;
 
       return `

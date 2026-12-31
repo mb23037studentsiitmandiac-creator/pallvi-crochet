@@ -13,10 +13,10 @@ app.use(cors({
 }));
 app.use(express.json());
 
-// Serve uploaded product images
+// Serve uploaded product images from backend/uploads
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Serve frontend static files (optional — if you serve frontend from backend)
+// ⭐ Serve frontend static files from ../frontend
 const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
 app.use(express.static(FRONTEND_DIR));
 
@@ -37,7 +37,6 @@ app.use(express.static(FRONTEND_DIR));
 
         const bcrypt = require('bcryptjs');
 
-        // Admin user
         const adminEmail = 'admin@pallvi.com';
         const adminPass = 'admin123';
         const hash = await bcrypt.hash(adminPass, 10);
@@ -50,7 +49,6 @@ app.use(express.static(FRONTEND_DIR));
           console.log(`✅ Admin created: ${adminEmail} / ${adminPass}`);
         }
 
-        // Products
         const PRODUCTS = [
           ['Crochet Sunflower',  'Accessories', 'Yellow',      299,  'fa-sun',         'Hand-crocheted sunflower that never wilts.',            '2–3 hours', '["Handmade","Eco-Friendly","Gift-Ready"]'],
           ['Amigurumi Bear',     'Toys',        'Brown',       649,  'fa-bear',        'Soft amigurumi bear made with love.',                   '6–8 hours', '["Handmade","Child-Safe","Made to Order"]'],
@@ -89,18 +87,14 @@ app.use(express.static(FRONTEND_DIR));
     app.use('/api/payment', require('./routes/payment'));
     app.use('/api/admin', require('./routes/admin'));
 
-    // Health check
-    app.get('/', (req, res) => {
-      res.json({
-        status: 'Pallvi Crochet API (SQLite) is running 🧶',
-        database: 'SQLite',
-        timestamp: new Date().toISOString(),
-      });
-    });
-
-    // API 404 fallback
+    // API 404 fallback (must come BEFORE the HTML fallback)
     app.use('/api', (req, res) => {
       res.status(404).json({ message: `API route not found: ${req.method} ${req.originalUrl}` });
+    });
+
+    // ⭐ HTML fallback — serve index.html for any non-API path
+    app.get('*', (req, res) => {
+      res.sendFile(path.join(FRONTEND_DIR, 'index.html'));
     });
 
     // Global error handler
